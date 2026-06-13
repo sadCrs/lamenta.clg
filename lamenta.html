@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAMENTA — Wear Your Scars</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --deep: #0d0d0d;
+    --red: #8b1a1a;
+    --red-bright: #c0392b;
+    --red-glow: #e74c3c;
+    --white: #f0ece4;
+    --cream: #d4cfc6;
+    --gray: #3a3a3a;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Crimson Pro', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--red-glow);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-trail {
+    width: 32px; height: 32px;
+    border: 1px solid var(--red);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease, top 0.12s ease;
+    opacity: 0.5;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.4;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-logo:hover { color: var(--red-glow); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--red-glow);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-cart {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--cream);
+    border: 1px solid var(--gray);
+    padding: 8px 20px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .nav-cart:hover {
+    border-color: var(--red-glow);
+    color: var(--red-glow);
+    background: rgba(139,26,26,0.1);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Blood splatter background */
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 15% 20%, rgba(139,26,26,0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 80%, rgba(139,26,26,0.2) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 50%, rgba(20,5,5,1) 0%, var(--black) 70%);
+  }
+
+  .splatter {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--red);
+    opacity: 0.15;
+    filter: blur(1px);
+  }
+
+  .hero-content {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    animation: heroReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  @keyframes heroReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red-glow);
+    margin-bottom: 32px;
+    animation: fadeIn 2s 0.3s both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(7rem, 18vw, 18rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    text-shadow: 0 0 80px rgba(139,26,26,0.3);
+    position: relative;
+    animation: titleSlam 0.8s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes titleSlam {
+    from { transform: scale(1.1); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .hero-title .scratch {
+    position: absolute;
+    top: 45%; left: -5%;
+    width: 110%; height: 2px;
+    background: linear-gradient(to right, transparent, var(--red), var(--red-bright), transparent);
+    transform: rotate(-1.5deg);
+    opacity: 0;
+    animation: scratchIn 0.3s 1.2s ease-out forwards;
+  }
+  @keyframes scratchIn {
+    from { transform: rotate(-1.5deg) scaleX(0); opacity: 0; }
+    to { transform: rotate(-1.5deg) scaleX(1); opacity: 1; }
+  }
+
+  .hero-tagline {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--cream);
+    letter-spacing: 0.08em;
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeIn 1.5s 1.4s both;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .hero-cta {
+    margin-top: 52px;
+    display: flex; gap: 16px; justify-content: center;
+    opacity: 0;
+    animation: fadeIn 1.5s 1.8s both;
+  }
+
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--white);
+    padding: 14px 40px;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--red-glow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+    z-index: 0;
+  }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-primary:hover::before { transform: scaleX(1); }
+  .btn-primary:hover { color: var(--white); }
+
+  .btn-secondary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white);
+    border: 1px solid var(--gray);
+    padding: 14px 40px;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover { border-color: var(--white); }
+
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1.5s 2.5s both;
+  }
+  .scroll-indicator span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollDrop 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%, 100% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+  }
+
+  /* ─── MARQUEE ─── */
+  .marquee-section {
+    overflow: hidden;
+    border-top: 1px solid var(--gray);
+    border-bottom: 1px solid var(--gray);
+    padding: 16px 0;
+    background: var(--deep);
+  }
+  .marquee-track {
+    display: flex; gap: 60px;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    display: flex; align-items: center; gap: 60px;
+    flex-shrink: 0;
+  }
+  .marquee-dot {
+    width: 5px; height: 5px;
+    background: var(--red);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ─── DROPS SECTION ─── */
+  .section { padding: 120px 48px; }
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 64px;
+    border-bottom: 1px solid var(--gray);
+    padding-bottom: 24px;
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .section-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--red-glow);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .section-link:hover { color: var(--white); }
+
+  /* Products Grid */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .product-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--deep);
+    cursor: none;
+  }
+
+  .product-card:first-child {
+    grid-row: span 2;
+  }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: grayscale(30%) contrast(1.1);
+  }
+
+  .product-card:first-child .product-img {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .product-card:hover .product-img {
+    transform: scale(1.05);
+    filter: grayscale(0%) contrast(1.15);
+  }
+
+  /* Placeholder product images using CSS art */
+  .product-placeholder {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: var(--deep);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .product-card:first-child .product-placeholder {
+    aspect-ratio: unset;
+    height: 100%;
+    min-height: 500px;
+  }
+
+  .product-card:hover .product-placeholder {
+    transform: scale(1.03);
+  }
+
+  .product-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 30% 40%, rgba(139,26,26,0.2) 0%, transparent 55%),
+      linear-gradient(135deg, #111 0%, #1a0a0a 50%, #0d0d0d 100%);
+  }
+
+  .product-placeholder .item-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: rgba(255,255,255,0.06);
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 20px;
+    line-height: 1.1;
+  }
+
+  .product-card:first-child .product-placeholder .item-name {
+    font-size: 5rem;
+  }
+
+  .product-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.95) 0%, transparent 50%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 28px 24px;
+  }
+
+  .product-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red-glow);
+    margin-bottom: 6px;
+  }
+
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .product-card:first-child .product-name { font-size: 2.6rem; }
+
+  .product-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--cream);
+    letter-spacing: 0.1em;
+  }
+
+  .product-add {
+    position: absolute; top: 20px; right: 20px;
+    width: 36px; height: 36px;
+    background: rgba(8,8,8,0.8);
+    border: 1px solid var(--gray);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    color: var(--white);
+    transition: all 0.3s;
+    opacity: 0;
+    transform: translateY(-6px);
+    cursor: none;
+  }
+  .product-card:hover .product-add {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: var(--red-glow);
+    background: var(--red);
+  }
+
+  /* ─── MANIFESTO ─── */
+  .manifesto {
+    padding: 120px 48px;
+    background: var(--deep);
+    position: relative;
+    overflow: hidden;
+  }
+  .manifesto::before {
+    content: 'LAMENTA';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30vw;
+    color: rgba(139,26,26,0.04);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .manifesto-inner {
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+  }
+  .manifesto-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red-glow);
+    margin-bottom: 32px;
+  }
+  .manifesto-text {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    line-height: 1.4;
+    font-weight: 300;
+    color: var(--white);
+  }
+  .manifesto-text em {
+    font-style: italic;
+    color: var(--cream);
+  }
+  .manifesto-text strong {
+    color: var(--red-glow);
+    font-style: italic;
+    font-weight: 300;
+  }
+  .manifesto-sub {
+    margin-top: 48px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--gray);
+    line-height: 2;
+    max-width: 500px;
+  }
+
+  /* ─── LOOKBOOK ─── */
+  .lookbook-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2px;
+  }
+  .look-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--deep);
+  }
+  .look-card:nth-child(1) { grid-column: span 2; }
+  .look-card:nth-child(4) { grid-column: span 2; }
+
+  .look-placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--deep);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .look-card:nth-child(1) .look-placeholder,
+  .look-card:nth-child(4) .look-placeholder { aspect-ratio: 2/1; }
+
+  .look-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 60% 30%, rgba(139,26,26,0.15) 0%, transparent 55%),
+      linear-gradient(160deg, #131313 0%, #0d0a0a 100%);
+  }
+
+  .look-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8rem;
+    color: rgba(255,255,255,0.04);
+    position: relative;
+    z-index: 1;
+  }
+
+  .look-overlay {
+    position: absolute; inset: 0;
+    background: rgba(8,8,8,0);
+    transition: background 0.4s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .look-card:hover .look-overlay {
+    background: rgba(8,8,8,0.5);
+  }
+  .look-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.2em;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s 0.1s;
+  }
+  .look-card:hover .look-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── NEWSLETTER ─── */
+  .newsletter {
+    padding: 100px 48px;
+    border-top: 1px solid var(--gray);
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+  }
+  .newsletter-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red-glow);
+    margin-bottom: 24px;
+  }
+  .newsletter-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    letter-spacing: 0.04em;
+    margin-bottom: 16px;
+  }
+  .newsletter-sub {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--cream);
+    margin-bottom: 48px;
+    max-width: 500px;
+  }
+  .newsletter-form {
+    display: flex; gap: 0;
+    width: 100%; max-width: 480px;
+  }
+  .newsletter-input {
+    flex: 1;
+    background: var(--deep);
+    border: 1px solid var(--gray);
+    border-right: none;
+    padding: 14px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--white);
+    letter-spacing: 0.1em;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .newsletter-input::placeholder { color: var(--gray); }
+  .newsletter-input:focus { border-color: var(--red); }
+  .newsletter-btn {
+    background: var(--red);
+    border: 1px solid var(--red);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .newsletter-btn:hover { background: var(--red-glow); border-color: var(--red-glow); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 60px 48px 40px;
+    background: var(--deep);
+    border-top: 1px solid var(--gray);
+  }
+  .footer-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 60px;
+  }
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    text-shadow: 0 0 40px rgba(139,26,26,0.3);
+  }
+  .footer-tagline {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+  .footer-links {
+    display: grid; grid-template-columns: repeat(3, 140px); gap: 40px 60px;
+  }
+  .footer-col-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+  }
+  .footer-col a {
+    display: block;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    color: var(--gray);
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: color 0.3s;
+  }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 32px;
+    border-top: 1px solid rgba(58,58,58,0.5);
+  }
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--gray);
+  }
+  .footer-socials {
+    display: flex; gap: 24px;
+  }
+  .footer-socials a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-socials a:hover { color: var(--red-glow); }
+
+  /* Animate on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Red accent lines */
+  .accent-line {
+    display: inline-block;
+    width: 40px; height: 1px;
+    background: var(--red-glow);
+    vertical-align: middle;
+    margin-right: 16px;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .section { padding: 80px 24px; }
+    .products-grid { grid-template-columns: 1fr 1fr; }
+    .product-card:first-child { grid-row: span 1; }
+    .lookbook-grid { grid-template-columns: 1fr 1fr; }
+    .look-card:nth-child(1), .look-card:nth-child(4) { grid-column: span 2; }
+    .footer-top { flex-direction: column; gap: 40px; }
+    .footer-links { grid-template-columns: repeat(2, 1fr); }
+    .manifesto { padding: 80px 24px; }
+    .newsletter { padding: 80px 24px; }
+    footer { padding: 48px 24px 32px; }
+    .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">LAMENTA</a>
+  <ul class="nav-links">
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#lookbook">Lookbook</a></li>
+    <li><a href="#manifesto">Manifesto</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="#" class="nav-cart">Cart (0)</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Splatters -->
+  <div class="splatter" style="width:300px;height:200px;top:5%;left:5%;transform:rotate(-20deg);filter:blur(3px);"></div>
+  <div class="splatter" style="width:200px;height:150px;top:10%;right:8%;transform:rotate(15deg);filter:blur(2px);"></div>
+  <div class="splatter" style="width:120px;height:80px;bottom:15%;left:12%;transform:rotate(5deg);filter:blur(2px);"></div>
+  <div class="splatter" style="width:180px;height:100px;bottom:10%;right:5%;transform:rotate(-10deg);filter:blur(3px);"></div>
+  <div class="splatter" style="width:60px;height:40px;top:40%;left:2%;opacity:0.1;"></div>
+  <div class="splatter" style="width:80px;height:50px;top:50%;right:3%;opacity:0.1;"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow"><span class="accent-line"></span>SS '26 Collection — Now Live</p>
+    <h1 class="hero-title">
+      LAMENTA
+      <div class="scratch"></div>
+    </h1>
+    <p class="hero-tagline">Wear your scars. Speak your silence. This is a lamenta.</p>
+    <div class="hero-cta">
+      <a href="#drops" class="btn-primary"><span>Shop the Drop</span></a>
+      <a href="#lookbook" class="btn-secondary">View Lookbook</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">LAMENTA <div class="marquee-dot"></div></div>
+    <div class="marquee-item">WEAR YOUR SCARS <div class="marquee-dot"></div></div>
+    <div class="marquee-item">SPEAK YOUR SILENCE <div class="marquee-dot"></div></div>
+    <div class="marquee-item">STREETWEAR <div class="marquee-dot"></div></div>
+    <div class="marquee-item">LIMITED DROPS <div class="marquee-dot"></div></div>
+    <div class="marquee-item">MADE IN HELL <div class="marquee-dot"></div></div>
+    <div class="marquee-item">LAMENTA <div class="marquee-dot"></div></div>
+    <div class="marquee-item">WEAR YOUR SCARS <div class="marquee-dot"></div></div>
+    <div class="marquee-item">SPEAK YOUR SILENCE <div class="marquee-dot"></div></div>
+    <div class="marquee-item">STREETWEAR <div class="marquee-dot"></div></div>
+    <div class="marquee-item">LIMITED DROPS <div class="marquee-dot"></div></div>
+    <div class="marquee-item">MADE IN HELL <div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<!-- DROPS -->
+<section class="section" id="drops">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-num">01 / LATEST DROPS</span>
+      <h2 class="section-title">The Scar<br>Collection</h2>
+    </div>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+
+  <div class="products-grid reveal">
+    <!-- Featured -->
+    <div class="product-card">
+      <div class="product-placeholder">
+        <div class="item-name">TORN<br>APART<br>TEE</div>
+      </div>
+      <div class="product-overlay">
+        <span class="product-tag">● Drop 001 — Featured</span>
+        <div class="product-name">Torn Apart Oversized Tee</div>
+        <div class="product-price">Rp 449.000</div>
+      </div>
+      <div class="product-add">+</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-placeholder">
+        <div class="item-name">VOID<br>HOODIE</div>
+      </div>
+      <div class="product-overlay">
+        <span class="product-tag">● Drop 001</span>
+        <div class="product-name">Void Heavyweight Hoodie</div>
+        <div class="product-price">Rp 689.000</div>
+      </div>
+      <div class="product-add">+</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-placeholder">
+        <div class="item-name">SCAR<br>CARGO</div>
+      </div>
+      <div class="product-overlay">
+        <span class="product-tag">● Drop 001</span>
+        <div class="product-name">Scar Cargo Pants</div>
+        <div class="product-price">Rp 595.000</div>
+      </div>
+      <div class="product-add">+</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-placeholder">
+        <div class="item-name">BLEED<br>JACKET</div>
+      </div>
+      <div class="product-overlay">
+        <span class="product-tag">● Drop 001 — Low Stock</span>
+        <div class="product-name">Bleed Coach Jacket</div>
+        <div class="product-price">Rp 890.000</div>
+      </div>
+      <div class="product-add">+</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-placeholder">
+        <div class="item-name">SILENT<br>CAP</div>
+      </div>
+      <div class="product-overlay">
+        <span class="product-tag">● Drop 001</span>
+        <div class="product-name">Silent Six-Panel Cap</div>
+        <div class="product-price">Rp 245.000</div>
+      </div>
+      <div class="product-add">+</div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto" id="manifesto">
+  <div class="manifesto-inner">
+    <div class="manifesto-label reveal"><span class="accent-line"></span>02 / Manifesto</div>
+    <p class="manifesto-text reveal">
+      Lamenta lahir dari <em>luka yang tak diucapkan.</em> Dari suara-suara yang ditelan sendiri.
+      Kami bukan sekadar baju — kami adalah <strong>bahasa para penyintas.</strong>
+      <br><br>
+      Tiap jahitan membawa berat. Tiap drop adalah pengakuan.
+      Pakai Lamenta bukan untuk terlihat — tapi untuk <em>dirasakan.</em>
+    </p>
+    <p class="manifesto-sub reveal">
+      — Setiap piece diproduksi terbatas.<br>
+      Tidak ada restock. Tidak ada kompromi.<br>
+      Ini bukan fashion. Ini adalah ritual.
+    </p>
+  </div>
+</section>
+
+<!-- LOOKBOOK -->
+<section class="section" id="lookbook">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-num">03 / LOOKBOOK</span>
+      <h2 class="section-title">Season<br>Zero Six</h2>
+    </div>
+    <a href="#" class="section-link">Full Lookbook →</a>
+  </div>
+
+  <div class="lookbook-grid reveal">
+    <div class="look-card">
+      <div class="look-placeholder"><div class="look-number">01</div></div>
+      <div class="look-overlay"><span class="look-label">THE MOURNING LOOK</span></div>
+    </div>
+    <div class="look-card">
+      <div class="look-placeholder"><div class="look-number">02</div></div>
+      <div class="look-overlay"><span class="look-label">STREET ELEGY</span></div>
+    </div>
+    <div class="look-card">
+      <div class="look-placeholder"><div class="look-number">03</div></div>
+      <div class="look-overlay"><span class="look-label">VOID WALKER</span></div>
+    </div>
+    <div class="look-card">
+      <div class="look-placeholder"><div class="look-number">04</div></div>
+      <div class="look-overlay"><span class="look-label">SILENT MARCH</span></div>
+    </div>
+    <div class="look-card">
+      <div class="look-placeholder"><div class="look-number">05</div></div>
+      <div class="look-overlay"><span class="look-label">SCAR RITUAL</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="newsletter-label reveal"><span class="accent-line"></span>Masuk ke dalam kegelapan</div>
+  <h2 class="newsletter-title reveal">Drop Berikutnya.<br>Hanya untuk yang terpilih.</h2>
+  <p class="newsletter-sub reveal">Daftarkan dirimu. Kami akan menghubungi ketika waktunya tiba.</p>
+  <div class="newsletter-form reveal">
+    <input type="email" class="newsletter-input" placeholder="email kamu">
+    <button class="newsletter-btn">Masuk</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">LAMENTA</div>
+      <div class="footer-tagline">Wear your scars. Speak your silence.</div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <div class="footer-col-title">Shop</div>
+        <a href="#">All Drops</a>
+        <a href="#">Tees</a>
+        <a href="#">Hoodies</a>
+        <a href="#">Bottoms</a>
+        <a href="#">Accessories</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Brand</div>
+        <a href="#">Manifesto</a>
+        <a href="#">Lookbook</a>
+        <a href="#">About</a>
+        <a href="#">Archive</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Support</div>
+        <a href="#">Size Guide</a>
+        <a href="#">Shipping</a>
+        <a href="#">Returns</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 LAMENTA. All rights reserved. No restock. No regret.</span>
+    <div class="footer-socials">
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">Twitter</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  let tx = 0, ty = 0;
+
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      trail.style.left = e.clientX + 'px';
+      trail.style.top = e.clientY + 'px';
+    }, 80);
+  });
+
+  document.querySelectorAll('a, button, .product-card, .look-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      trail.style.width = '50px';
+      trail.style.height = '50px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+      trail.style.width = '32px';
+      trail.style.height = '32px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger children in grids
+  document.querySelectorAll('.products-grid, .lookbook-grid').forEach(grid => {
+    Array.from(grid.children).forEach((child, i) => {
+      child.style.transitionDelay = `${i * 0.08}s`;
+    });
+  });
+</script>
+</body>
+</html>
